@@ -294,7 +294,7 @@
 <div id="toast"></div>
 
 <script>
-const BASE = 'http://localhost:8080';
+const BASE = 'https://cbi-banking-system.onrender.com';
 
 async function api(method, path, body) {
   try {
@@ -699,7 +699,7 @@ loadDashboard();
 </div>
 
 <script>
-const RASA_URL = 'http://localhost:5005';
+const RASA_URL = 'https://cbi-chatbot.onrender.com';
 let chatOpen = false;
 let chatStarted = false;
 
@@ -776,7 +776,7 @@ async function sendToRasa(message, isPayload = false) {
   showTyping();
 
   try {
-    const response = await fetch(`${RASA_URL}/webhooks/rest/webhook`, {
+    const response = await fetch(`${RASA_URL}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
