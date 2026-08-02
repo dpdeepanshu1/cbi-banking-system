@@ -6,7 +6,7 @@ import re
 app = Flask(__name__)
 CORS(app)
 
-BANKING_API = "https://cbi-banking-api.onrender.com"
+BANKING_API = "https://cbi-banking-system.onrender.com"
 
 # ── Intent patterns ──────────────────────────────────────────────────────────
 INTENTS = {
