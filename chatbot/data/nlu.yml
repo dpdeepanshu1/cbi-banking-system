@@ -1,0 +1,178 @@
+version: "3.1"
+
+nlu:
+
+- intent: greet
+  examples: |
+    - hi
+    - hello
+    - hey
+    - good morning
+    - good afternoon
+    - good evening
+    - namaste
+    - start
+    - hello bot
+    - hi there
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - thanks
+    - thank you
+    - see you
+    - exit
+    - quit
+    - ok bye
+
+- intent: check_balance
+  examples: |
+    - check my balance
+    - account balance
+    - show balance
+    - balance enquiry
+    - what is my balance
+    - how much money do I have
+    - show my account balance
+    - check balance for [CBI001001](account_number)
+    - balance of [CBI001002](account_number)
+    - balance in account [CBI001003](account_number)
+    - balance for [CBI001001](account_number)
+    - mera balance batao
+    - account balance batao
+    - kitna paisa hai
+    - my balance
+
+- intent: mini_statement
+  examples: |
+    - mini statement
+    - show statement
+    - show my statement
+    - transaction history
+    - recent transactions
+    - show transactions
+    - statement for [CBI001001](account_number)
+    - transactions for [CBI001002](account_number)
+    - last five transactions
+    - last ten transactions
+    - statement please
+    - recent activity
+
+- intent: fund_transfer_info
+  examples: |
+    - fund transfer
+    - transfer money
+    - how to transfer money
+    - send money
+    - transfer funds
+    - IMPS transfer
+    - online fund transfer
+    - transfer options
+    - transfer through internet banking
+    - money transfer
+
+- intent: neft_rtgs_info
+  examples: |
+    - what is NEFT
+    - what is RTGS
+    - NEFT
+    - RTGS
+    - NEFT charges
+    - RTGS charges
+    - difference between NEFT and RTGS
+    - how does NEFT work
+    - how does RTGS work
+    - NEFT timing
+    - RTGS timing
+
+- intent: upi_info
+  examples: |
+    - UPI
+    - BHIM UPI
+    - how to use UPI
+    - UPI payment
+    - UPI registration
+    - create UPI
+    - send money using UPI
+    - BHIM Cent UPI
+    - UPI app
+
+- intent: deposit_info
+  examples: |
+    - fixed deposit
+    - FD
+    - recurring deposit
+    - RD
+    - savings account
+    - deposit products
+    - FD scheme
+    - open FD
+    - deposit options
+    - tell me about deposits
+
+- intent: loan_info
+  examples: |
+    - home loan
+    - personal loan
+    - education loan
+    - vehicle loan
+    - mudra loan
+    - loan details
+    - loan information
+    - I need a loan
+    - loan products
+    - KCC loan
+
+- intent: interest_rate_info
+  examples: |
+    - interest rate
+    - FD interest
+    - savings interest
+    - loan interest
+    - home loan interest
+    - rate of interest
+    - current interest rate
+    - latest interest rate
+
+- intent: create_account_info
+  examples: |
+    - open account
+    - create account
+    - new account
+    - account opening
+    - open savings account
+    - how to open account
+    - account opening documents
+    - required documents
+    - open bank account
+
+- intent: block_card
+  examples: |
+    - block card
+    - block debit card
+    - my card is lost
+    - debit card stolen
+    - hotlist card
+    - card lost
+    - block my ATM card
+    - stop my debit card
+
+- intent: atm_locator
+  examples: |
+    - nearest ATM
+    - ATM near me
+    - nearest CBI ATM
+    - ATM location
+    - where is ATM
+    - find ATM
+    - closest ATM
+
+- intent: fallback
+  examples: |
+    - asdfgh
+    - qwerty
+    - xyzxyz
+    - random text
+    - blah blah
+    - ????

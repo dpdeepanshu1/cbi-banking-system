@@ -1,0 +1,73 @@
+version: "3.1"
+
+rules:
+
+- rule: Respond to greeting
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+- rule: Respond to goodbye
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+- rule: Check account balance
+  steps:
+    - intent: check_balance
+    - action: action_check_balance
+
+- rule: Mini statement
+  steps:
+    - intent: mini_statement
+    - action: action_mini_statement
+
+- rule: Loan information
+  steps:
+    - intent: loan_info
+    - action: utter_loan_info
+
+- rule: Deposit information
+  steps:
+    - intent: deposit_info
+    - action: utter_deposit_info
+
+- rule: Interest rate information
+  steps:
+    - intent: interest_rate_info
+    - action: utter_interest_rate_info
+
+- rule: Account opening information
+  steps:
+    - intent: create_account_info
+    - action: utter_create_account_info
+
+- rule: Block debit card
+  steps:
+    - intent: block_card
+    - action: utter_block_card
+
+- rule: ATM locator
+  steps:
+    - intent: atm_locator
+    - action: utter_atm_locator
+
+- rule: UPI information
+  steps:
+    - intent: upi_info
+    - action: utter_upi_info
+
+- rule: NEFT RTGS information
+  steps:
+    - intent: neft_rtgs_info
+    - action: utter_neft_rtgs_info
+
+- rule: Fund transfer information
+  steps:
+    - intent: fund_transfer_info
+    - action: utter_neft_rtgs_info
+
+- rule: Default fallback
+  steps:
+    - intent: fallback
+    - action: utter_fallback

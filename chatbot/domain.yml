@@ -1,0 +1,166 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - check_balance
+  - mini_statement
+  - fund_transfer_info
+  - deposit_info
+  - loan_info
+  - interest_rate_info
+  - create_account_info
+  - block_card
+  - atm_locator
+  - upi_info
+  - neft_rtgs_info
+
+entities:
+  - account_number
+
+slots:
+  account_number:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: account_number
+
+actions:
+  - action_check_balance
+  - action_mini_statement
+
+responses:
+
+  utter_greet:
+    - text: |
+        Namaste! 👋
+
+        Welcome to Central Bank of India Virtual Assistant.
+
+        I can help you with:
+        • Balance Enquiry
+        • Mini Statement
+        • Loan Information
+        • Deposit Schemes
+        • Interest Rates
+        • UPI / NEFT / RTGS
+        • Block Debit Card
+        • Account Opening
+
+        How may I help you today?
+
+  utter_goodbye:
+    - text: |
+        Thank you for banking with Central Bank of India.
+
+        Have a wonderful day.
+
+  utter_deposit_info:
+    - text: |
+        Deposit Products:
+
+        • Savings Account
+        • Fixed Deposit (FD)
+        • Recurring Deposit (RD)
+        • Senior Citizen FD
+
+        Visit your nearest branch or Cent Mobile App for more information.
+
+  utter_loan_info:
+    - text: |
+        Loan Products Available:
+
+        • Home Loan
+        • Personal Loan
+        • Vehicle Loan
+        • Education Loan
+        • Mudra Loan
+        • KCC Loan
+
+        You can also apply using Cent NEO.
+
+  utter_interest_rate_info:
+    - text: |
+        Approximate Interest Rates
+
+        Savings Account : 4%
+
+        Fixed Deposit : 6.5% - 7.25%
+
+        Home Loan : Starts from 8.5%
+
+        Personal Loan : Starts from 11%
+
+        Visit the official website for latest rates.
+
+  utter_neft_rtgs_info:
+    - text: |
+        Fund Transfer Services
+
+        • NEFT
+        • RTGS
+        • IMPS
+        • UPI
+
+        Internet Banking transfers are available 24x7.
+
+  utter_upi_info:
+    - text: |
+        BHIM Cent UPI
+
+        • Instant Payments
+        • QR Payments
+        • Bill Payments
+        • Available 24x7
+
+        Register through Cent Mobile App.
+
+  utter_create_account_info:
+    - text: |
+        To open a new account you need:
+
+        • Aadhaar
+        • PAN
+        • Passport Photo
+
+        You may visit any Central Bank branch or use Video KYC through Cent Mobile.
+
+  utter_block_card:
+    - text: |
+        To block your debit card immediately:
+
+        • Call 1800-22-1911
+        • Use Cent Mobile App
+        • Use Internet Banking
+        • Visit your nearest branch
+
+  utter_atm_locator:
+    - text: |
+        You can locate the nearest Central Bank ATM using:
+
+        https://www.centralbankofindia.co.in
+
+  utter_ask_account_number:
+    - text: |
+        Please provide your account number.
+
+        Example:
+        CBI001001
+
+  utter_fallback:
+    - text: |
+        Sorry, I didn't understand that.
+
+        I can help you with:
+
+        • Balance
+        • Mini Statement
+        • Loans
+        • Deposits
+        • Interest Rates
+        • UPI
+        • Debit Card Block
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

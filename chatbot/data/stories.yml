@@ -1,0 +1,124 @@
+version: "3.1"
+
+stories:
+
+- story: greet user
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+- story: goodbye user
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+- story: check account balance
+  steps:
+    - intent: check_balance
+    - action: action_check_balance
+
+- story: mini statement
+  steps:
+    - intent: mini_statement
+    - action: action_mini_statement
+
+- story: balance then statement
+  steps:
+    - intent: check_balance
+    - action: action_check_balance
+    - intent: mini_statement
+    - action: action_mini_statement
+
+- story: deposit enquiry
+  steps:
+    - intent: deposit_info
+    - action: utter_deposit_info
+
+- story: loan enquiry
+  steps:
+    - intent: loan_info
+    - action: utter_loan_info
+
+- story: interest rate enquiry
+  steps:
+    - intent: interest_rate_info
+    - action: utter_interest_rate_info
+
+- story: account opening
+  steps:
+    - intent: create_account_info
+    - action: utter_create_account_info
+
+- story: block debit card
+  steps:
+    - intent: block_card
+    - action: utter_block_card
+
+- story: fund transfer information
+  steps:
+    - intent: fund_transfer_info
+    - action: utter_neft_rtgs_info
+
+- story: NEFT RTGS information
+  steps:
+    - intent: neft_rtgs_info
+    - action: utter_neft_rtgs_info
+
+- story: UPI information
+  steps:
+    - intent: upi_info
+    - action: utter_upi_info
+
+- story: ATM locator
+  steps:
+    - intent: atm_locator
+    - action: utter_atm_locator
+
+- story: greeting then balance enquiry
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: check_balance
+    - action: action_check_balance
+
+- story: greeting then loan enquiry
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: loan_info
+    - action: utter_loan_info
+
+- story: greeting then account opening
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: create_account_info
+    - action: utter_create_account_info
+
+- story: greeting then block card
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: block_card
+    - action: utter_block_card
+
+- story: greeting then UPI information
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: upi_info
+    - action: utter_upi_info
+
+- story: greeting then deposit information
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: deposit_info
+    - action: utter_deposit_info
+
+- story: greeting then interest rate
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: interest_rate_info
+    - action: utter_interest_rate_info

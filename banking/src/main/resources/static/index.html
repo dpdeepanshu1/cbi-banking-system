@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBI Mini Banking System</title>
+<style>
+  :root {
+    --navy: #0A2342;
+    --navy-mid: #1A3A5C;
+    --gold: #C8962E;
+    --gold-light: #E8B84B;
+    --cream: #F7F4EF;
+    --white: #FFFFFF;
+    --green: #0A6E3A;
+    --green-bg: #EAF4EE;
+    --red: #B91C1C;
+    --red-bg: #FEF2F2;
+    --border: #DDD8D0;
+    --text: #1A2030;
+    --muted: #6B7280;
+    --surface: #F3F0EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  .header { background: var(--navy); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .header-logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 36px; height: 36px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: var(--navy); }
+  .logo-text { color: white; }
+  .logo-text .name { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+  .logo-text .tagline { font-size: 10px; color: #9DB0C8; letter-spacing: 1px; text-transform: uppercase; }
+  .header-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9DB0C8; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .nav { background: var(--navy-mid); display: flex; padding: 0 24px; border-bottom: 2px solid var(--gold); }
+  .nav-tab { padding: 12px 20px; font-size: 13px; font-weight: 500; color: #9DB0C8; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; display: flex; align-items: center; gap: 7px; user-select: none; }
+  .nav-tab:hover { color: white; }
+  .nav-tab.active { color: var(--gold-light); border-bottom-color: var(--gold-light); }
+
+  .main { padding: 20px 24px; max-width: 1100px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 16px; border-top: 3px solid var(--navy); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--navy); }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .card { background: white; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+  .card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface); }
+  .card-head h3 { font-size: 13px; font-weight: 600; color: var(--navy); text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-body { padding: 18px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  input, select { border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; font-size: 13px; color: var(--text); background: white; width: 100%; transition: border 0.15s; outline: none; font-family: inherit; }
+  input:focus, select:focus { border-color: var(--navy-mid); box-shadow: 0 0 0 3px rgba(26,58,92,0.1); }
+
+  .btn { padding: 9px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; letter-spacing: 0.3px; }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-mid); }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; border-bottom: 1px solid #F0EDE8; color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAF8; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-active, .badge-success { background: var(--green-bg); color: var(--green); }
+  .badge-failed { background: var(--red-bg); color: var(--red); }
+  .badge-savings { background: #EEF2FF; color: #4338CA; }
+  .badge-current { background: #FFF7ED; color: #C2410C; }
+  .badge-deposit { background: #EEF2FF; color: #4338CA; }
+  .badge-withdrawal { background: #FFF7ED; color: #C2410C; }
+  .badge-transfer, .badge-fund_transfer { background: #F0FDF4; color: #166534; }
+  .badge-account_created { background: #FDF4FF; color: #6B21A8; }
+  .badge-balance_enquiry { background: #F0F9FF; color: #0369A1; }
+
+  #toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; max-width: 340px; }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { background: var(--navy); color: white; border-left: 4px solid var(--gold); }
+  #toast.error { background: #1E0A0A; color: #FCA5A5; border-left: 4px solid var(--red); }
+
+  .result { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 1.7; font-family: monospace; white-space: pre-wrap; word-break: break-all; display: none; max-height: 300px; overflow-y: auto; }
+  .result.success { background: #F0FFF4; border: 1px solid #86EFAC; color: #14532D; display: block; }
+  .result.error { background: var(--red-bg); border: 1px solid #FCA5A5; color: var(--red); display: block; }
+
+  .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 6px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .quick-card { border: 1px solid var(--border); border-radius: 10px; padding: 18px 16px; background: white; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .quick-card:hover { border-color: var(--navy); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(10,35,66,0.1); }
+  .quick-card .qicon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 18px; }
+  .quick-card .qtitle { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+  .quick-card .qsub { font-size: 11px; color: var(--muted); }
+
+  .amount-debit { color: var(--red); font-weight: 600; }
+  .amount-credit { color: var(--green); font-weight: 600; }
+
+  .alert { padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 14px; line-height: 1.6; }
+  .alert-info { background: #EFF6FF; color: #1D4ED8; border-left: 3px solid #3B82F6; }
+  .alert-warn { background: #FFFBEB; color: #92400E; border-left: 3px solid var(--gold); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .two-col, .form-row, .stats-row, .quick-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-icon">CBI</div>
+    <div class="logo-text">
+      <div class="name">Central Bank of India</div>
+      <div class="tagline">Mini Banking System — localhost:8080</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot" id="api-dot"></div>
+    <span id="api-status-text">Checking API...</span>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showTab('dashboard')">&#9632; Dashboard</div>
+  <div class="nav-tab" onclick="showTab('accounts')">&#128100; Accounts</div>
+  <div class="nav-tab" onclick="showTab('transfer')">&#8644; Transactions</div>
+  <div class="nav-tab" onclick="showTab('reports')">&#128196; Reports</div>
+  <div class="nav-tab" onclick="showTab('audit')">&#128737; Audit Log</div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="tab-dashboard">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total Accounts</div><div class="stat-value" id="stat-accounts">—</div><div class="stat-sub">Active accounts</div></div>
+    <div class="stat-card"><div class="stat-label">Total Balance</div><div class="stat-value" id="stat-balance">—</div><div class="stat-sub">Across all accounts</div></div>
+    <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-value" id="stat-txns">—</div><div class="stat-sub">Total recorded</div></div>
+    <div class="stat-card"><div class="stat-label">Audit Events</div><div class="stat-value" id="stat-audit">—</div><div class="stat-sub">Compliance logs</div></div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-head"><h3>Quick Actions</h3></div>
+        <div class="card-body">
+          <div class="quick-grid">
+            <div class="quick-card" onclick="showTab('accounts')"><div class="qicon" style="background:#EEF2FF">&#128100;</div><div class="qtitle">New Account</div><div class="qsub">Open an account</div></div>
+            <div class="quick-card" onclick="showTab('transfer');setAction('deposit')"><div class="qicon" style="background:#F0FDF4">&#128181;</div><div class="qtitle">Deposit</div><div class="qsub">Add funds</div></div>
+            <div class="quick-card" onclick="showTab('transfer');setAction('withdraw')"><div class="qicon" style="background:#FFF7ED">&#127975;</div><div class="qtitle">Withdraw</div><div class="qsub">Cash out</div></div>
+            <div class="quick-card" onclick="showTab('transfer');setAction('transfer')"><div class="qicon" style="background:#F0F9FF">&#8644;</div><div class="qtitle">Transfer</div><div class="qsub">Send money</div></div>
+            <div class="quick-card" onclick="showTab('reports')"><div class="qicon" style="background:#FFF7ED">&#128203;</div><div class="qtitle">Statement</div><div class="qsub">Mini statement</div></div>
+            <div class="quick-card" onclick="showTab('audit')"><div class="qicon" style="background:#F5F3FF">&#128737;</div><div class="qtitle">Audit Log</div><div class="qsub">Compliance</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-head"><h3>All Accounts</h3><button class="btn btn-sm btn-primary" onclick="loadDashboard()">Refresh</button></div>
+        <div class="card-body" style="padding:0">
+          <table><thead><tr><th>Account No.</th><th>Holder</th><th>Type</th><th>Balance</th></tr></thead>
+          <tbody id="dash-accounts"><tr><td colspan="4" style="text-align:center;padding:16px;color:var(--muted)">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Recent Activity (Audit Log)</h3></div>
+    <div class="card-body" style="padding:0">
+      <table><thead><tr><th>Time</th><th>Action</th><th>Details</th><th>Status</th></tr></thead>
+      <tbody id="dash-recent"><tr><td colspan="4" style="text-align:center;padding:16px;color:var(--muted)">Loading...</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNTS -->
+<div class="section" id="tab-accounts">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><h3>Open New Account</h3></div>
+      <div class="card-body">
+        <div class="alert alert-info">Account number is auto-generated. All fields required except initial deposit.</div>
+        <div class="form-row single"><div class="form-group"><label>Account Holder Name</label><input id="create-name" type="text" placeholder="e.g. Suresh Verma"></div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Account Type</label><select id="create-type"><option value="SAVINGS">Savings Account</option><option value="CURRENT">Current Account</option></select></div>
+          <div class="form-group"><label>Initial Deposit (Rs.)</label><input id="create-deposit" type="number" placeholder="0" min="0"></div>
+        </div>
+        <button class="btn btn-primary" id="create-btn" onclick="createAccount()">Open Account</button>
+        <div class="result" id="create-result"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Check Balance</h3></div>
+      <div class="card-body">
+        <div class="alert alert-info">Enter any account number to check current balance.</div>
+        <div class="form-group" style="margin-bottom:12px"><label>Account Number</label><input id="bal-acc" type="text" placeholder="e.g. CBI001001"></div>
+        <button class="btn btn-gold" onclick="checkBalance()">Check Balance</button>
+        <div class="result" id="bal-result"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>All Accounts</h3><button class="btn btn-sm btn-primary" onclick="loadAccounts()">Refresh</button></div>
+    <div class="card-body" style="padding:0">
+      <table><thead><tr><th>Account No.</th><th>Holder Name</th><th>Type</th><th>Balance</th><th>Status</th><th>Opened</th></tr></thead>
+      <tbody id="accounts-table"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Click Refresh</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div class="section" id="tab-transfer">
+  <div class="alert alert-info" style="margin-bottom:16px">
+    Test accounts ready to use: <strong>CBI001001</strong> (Deepanshu Yadav) &nbsp;|&nbsp; <strong>CBI001002</strong> (Ramesh Kumar) &nbsp;|&nbsp; <strong>CBI001003</strong> (Priya Sharma)
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>New Transaction</h3></div>
+    <div class="card-body">
+      <div class="form-row single" style="margin-bottom:16px">
+        <div class="form-group"><label>Transaction Type</label>
+          <select id="txn-type" onchange="onTxnTypeChange()">
+            <option value="deposit">Deposit — add money to an account</option>
+            <option value="withdraw">Withdraw — take money out</option>
+            <option value="transfer">Fund Transfer — send to another account (like NEFT / IMPS)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" id="txn-main-row">
+        <div class="form-group"><label id="from-label">Account Number</label><input id="txn-from" type="text" placeholder="e.g. CBI001001"></div>
+        <div class="form-group" id="txn-to-group" style="display:none"><label>To Account Number</label><input id="txn-to" type="text" placeholder="e.g. CBI001002"></div>
+        <div class="form-group"><label>Amount (Rs.)</label><input id="txn-amount" type="number" placeholder="e.g. 5000" min="1"></div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group"><label>Remarks (optional)</label><input id="txn-remarks" type="text" placeholder="e.g. Salary credit, Rent payment"></div>
+      </div>
+      <div class="alert alert-warn" id="txn-note">Deposit: adds money to the account. A DEPOSIT transaction record is created.</div>
+      <button class="btn btn-primary" id="txn-btn" onclick="doTransaction()">Submit Transaction</button>
+      <div class="result" id="txn-result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="section" id="tab-reports">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><h3>Mini Statement</h3></div>
+      <div class="card-body">
+        <div class="alert alert-info">Last 10 transactions for the account.</div>
+        <div class="form-group" style="margin-bottom:12px"><label>Account Number</label><input id="stmt-acc" type="text" placeholder="e.g. CBI001001"></div>
+        <button class="btn btn-primary" onclick="getMiniStatement()">Get Statement</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Account Summary</h3></div>
+      <div class="card-body">
+        <div class="alert alert-info">Total debits, credits and account overview.</div>
+        <div class="form-group" style="margin-bottom:12px"><label>Account Number</label><input id="summ-acc" type="text" placeholder="e.g. CBI001001"></div>
+        <button class="btn btn-gold" onclick="getAccountSummary()">Get Summary</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="report-card" style="display:none">
+    <div class="card-head"><h3 id="report-title">Report</h3><span id="report-meta" style="font-size:12px;color:var(--muted)"></span></div>
+    <div id="report-body"></div>
+  </div>
+</div>
+
+<!-- AUDIT -->
+<div class="section" id="tab-audit">
+  <div class="alert alert-warn" style="margin-bottom:16px">Every operation is logged here automatically for RBI compliance. These records are never deleted.</div>
+  <div class="card">
+    <div class="card-head"><h3>Audit Trail</h3><button class="btn btn-sm btn-primary" onclick="loadAuditLogs()">Refresh</button></div>
+    <div class="card-body" style="padding:0">
+      <table><thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>ID / Account</th><th>Details</th><th>Status</th><th>By</th></tr></thead>
+      <tbody id="audit-table"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">Click Refresh to load</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const BASE = 'http://localhost:8080';
+
+async function api(method, path, body) {
+  try {
+    const opts = { method, headers: {'Content-Type':'application/json'} };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(BASE + path, opts);
+    return await r.json();
+  } catch(e) {
+    return { success: false, message: 'Cannot reach API at ' + BASE + '. Make sure Spring Boot is running: mvn spring-boot:run' };
+  }
+}
+
+function toast(msg, type) {
+  type = type || 'success';
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.className = ''; }, 3500);
+}
+
+function showResult(id, data, ok) {
+  const el = document.getElementById(id);
+  el.className = 'result ' + (ok ? 'success' : 'error');
+  el.textContent = JSON.stringify(data, null, 2);
+}
+
+function fmt(n) { return 'Rs.' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2}); }
+function fmtT(s) { return s ? new Date(s).toLocaleString('en-IN', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '-'; }
+function badge(cls, text) { return '<span class="badge badge-' + (cls||'').toLowerCase().replace(/ /g,'_') + '">' + text + '</span>'; }
+
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  var tabs = ['dashboard','accounts','transfer','reports','audit'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(name)].classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'accounts') loadAccounts();
+  if (name === 'audit') loadAuditLogs();
+}
+
+function setAction(type) {
+  document.getElementById('txn-type').value = type;
+  onTxnTypeChange();
+}
+
+function onTxnTypeChange() {
+  var t = document.getElementById('txn-type').value;
+  var toGrp = document.getElementById('txn-to-group');
+  var fromLabel = document.getElementById('from-label');
+  var note = document.getElementById('txn-note');
+  var row = document.getElementById('txn-main-row');
+  if (t === 'transfer') {
+    toGrp.style.display = 'flex';
+    row.style.gridTemplateColumns = '1fr 1fr 1fr';
+    fromLabel.textContent = 'From Account Number';
+    note.textContent = 'Fund Transfer: debits the sender and credits the receiver atomically. @Transactional ensures if anything fails, the debit is also rolled back - no money is lost.';
+  } else {
+    toGrp.style.display = 'none';
+    row.style.gridTemplateColumns = '1fr 1fr';
+    fromLabel.textContent = 'Account Number';
+    note.textContent = t === 'deposit'
+      ? 'Deposit: adds money to the account balance. Creates a DEPOSIT transaction record in the database.'
+      : 'Withdrawal: deducts money from balance. Throws InsufficientFundsException if balance is too low.';
+  }
+}
+
+async function loadDashboard() {
+  var dotEl = document.getElementById('api-dot');
+  var statusEl = document.getElementById('api-status-text');
+
+  var accs = await api('GET', '/api/accounts');
+  var audit = await api('GET', '/api/audit/logs');
+
+  if (!accs.success || !audit.success) {
+    dotEl.style.background = '#EF4444';
+    statusEl.textContent = 'API offline - start with: mvn spring-boot:run';
+    return;
+  }
+
+  dotEl.style.background = '#34D399';
+  statusEl.textContent = 'API Connected - localhost:8080';
+
+  var list = accs.data || [];
+  var total = list.reduce(function(s,a){ return s + parseFloat(a.balance||0); }, 0);
+  document.getElementById('stat-accounts').textContent = list.length;
+  document.getElementById('stat-balance').textContent = fmt(total);
+
+  document.getElementById('dash-accounts').innerHTML = list.map(function(a){
+    return '<tr><td><code style="font-size:12px;background:#F1EFE8;padding:2px 6px;border-radius:4px">' + a.accountNumber + '</code></td><td>' + a.accountHolderName + '</td><td>' + badge(a.accountType, a.accountType) + '</td><td><strong>' + fmt(a.balance) + '</strong></td></tr>';
+  }).join('') || '<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--muted)">No accounts</td></tr>';
+
+  var logs = audit.data || [];
+  document.getElementById('stat-audit').textContent = logs.length;
+  var txnLogs = logs.filter(function(l){ return l.entityType === 'TRANSACTION'; });
+  document.getElementById('stat-txns').textContent = txnLogs.length;
+
+  document.getElementById('dash-recent').innerHTML = logs.slice(0,8).map(function(l){
+    return '<tr><td style="font-size:11px;color:var(--muted)">' + fmtT(l.timestamp) + '</td><td>' + badge(l.action, l.action) + '</td><td style="font-size:12px;max-width:300px">' + (l.details||'-') + '</td><td>' + badge(l.status==='SUCCESS'?'success':'failed', l.status) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--muted)">No activity yet. Make a transaction to see logs here.</td></tr>';
+}
+
+async function loadAccounts() {
+  var res = await api('GET', '/api/accounts');
+  var tbody = document.getElementById('accounts-table');
+  if (!res.success) { tbody.innerHTML = '<tr><td colspan="6" style="color:var(--red);padding:16px">' + res.message + '</td></tr>'; return; }
+  var list = res.data || [];
+  tbody.innerHTML = list.map(function(a){
+    return '<tr><td><code style="font-size:12px;background:#F1EFE8;padding:2px 6px;border-radius:4px">' + a.accountNumber + '</code></td><td>' + a.accountHolderName + '</td><td>' + badge(a.accountType, a.accountType) + '</td><td><strong>' + fmt(a.balance) + '</strong></td><td>' + badge('active', a.status||'ACTIVE') + '</td><td style="font-size:12px;color:var(--muted)">' + fmtT(a.createdAt) + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">No accounts found</td></tr>';
+}
+
+async function createAccount() {
+  var name = document.getElementById('create-name').value.trim();
+  var type = document.getElementById('create-type').value;
+  var dep  = parseFloat(document.getElementById('create-deposit').value) || 0;
+  if (!name) { toast('Please enter account holder name', 'error'); return; }
+  var btn = document.getElementById('create-btn');
+  btn.innerHTML = '<span class="loading"></span>Creating...'; btn.disabled = true;
+  var res = await api('POST', '/api/accounts/create', { accountHolderName: name, accountType: type, initialDeposit: dep });
+  btn.textContent = 'Open Account'; btn.disabled = false;
+  showResult('create-result', res, res.success);
+  if (res.success) { toast('Account created: ' + res.data.accountNumber); loadAccounts(); document.getElementById('create-name').value = ''; document.getElementById('create-deposit').value = ''; }
+  else toast(res.message, 'error');
+}
+
+async function checkBalance() {
+  var acc = document.getElementById('bal-acc').value.trim();
+  if (!acc) { toast('Enter an account number', 'error'); return; }
+  var res = await api('GET', '/api/accounts/' + acc + '/balance');
+  showResult('bal-result', res, res.success);
+  if (res.success) toast('Balance: ' + fmt(res.data.balance));
+  else toast(res.message, 'error');
+}
+
+async function doTransaction() {
+  var type = document.getElementById('txn-type').value;
+  var from = document.getElementById('txn-from').value.trim();
+  var to   = document.getElementById('txn-to').value.trim();
+  var amt  = parseFloat(document.getElementById('txn-amount').value);
+  var rem  = document.getElementById('txn-remarks').value.trim();
+
+  if (!from) { toast('Enter account number', 'error'); return; }
+  if (!amt || amt < 1) { toast('Enter a valid amount (minimum Rs.1)', 'error'); return; }
+  if (type === 'transfer' && !to) { toast('Enter destination account number', 'error'); return; }
+  if (type === 'transfer' && from === to) { toast('Source and destination accounts must be different', 'error'); return; }
+
+  var btn = document.getElementById('txn-btn');
+  btn.innerHTML = '<span class="loading"></span>Processing...'; btn.disabled = true;
+
+  var res;
+  if (type === 'deposit') {
+    res = await api('POST', '/api/transactions/deposit', { accountNumber: from, amount: amt, remarks: rem || 'Cash deposit' });
+  } else if (type === 'withdraw') {
+    res = await api('POST', '/api/transactions/withdraw', { accountNumber: from, amount: amt, remarks: rem || 'Cash withdrawal' });
+  } else {
+    res = await api('POST', '/api/transactions/transfer', { fromAccountNumber: from, toAccountNumber: to, amount: amt, remarks: rem || 'Fund transfer' });
+  }
+
+  btn.textContent = 'Submit Transaction'; btn.disabled = false;
+  showResult('txn-result', res, res.success);
+  if (res.success) {
+    toast(type.charAt(0).toUpperCase()+type.slice(1) + ' successful! TxnID: ' + res.data.transactionId);
+    document.getElementById('txn-amount').value = '';
+    document.getElementById('txn-remarks').value = '';
+  } else {
+    toast(res.message, 'error');
+  }
+}
+
+async function getMiniStatement() {
+  var acc = document.getElementById('stmt-acc').value.trim();
+  if (!acc) { toast('Enter account number', 'error'); return; }
+  var res = await api('GET', '/api/reports/statement/' + acc);
+  if (!res.success) { toast(res.message, 'error'); return; }
+  var d = res.data;
+  var card = document.getElementById('report-card');
+  card.style.display = 'block';
+  document.getElementById('report-title').textContent = 'Mini Statement — ' + acc;
+  document.getElementById('report-meta').textContent = 'Holder: ' + d.accountHolder + ' | Balance: ' + fmt(d.currentBalance);
+
+  var txns = d.transactions || [];
+  var rows = txns.map(function(t){
+    var amt = '<span class="' + (t.type==='DEPOSIT'?'amount-credit':'amount-debit') + '">' + fmt(t.amount) + '</span>';
+    return '<tr><td><code style="font-size:11px">' + (t.transactionId||'').substring(0,16) + '</code></td><td>' + badge(t.type,t.type||'') + '</td><td>' + (t.fromAccountNumber||'-') + '</td><td>' + (t.toAccountNumber||'-') + '</td><td>' + amt + '</td><td>' + fmt(t.balanceAfterTransaction||0) + '</td><td style="font-size:12px">' + (t.remarks||'-') + '</td><td>' + badge(t.status==='SUCCESS'?'success':'failed',t.status||'') + '</td><td style="font-size:11px;color:var(--muted)">' + fmtT(t.timestamp) + '</td></tr>';
+  }).join('');
+
+  document.getElementById('report-body').innerHTML = '<div style="padding:0"><table><thead><tr><th>Txn ID</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Bal After</th><th>Remarks</th><th>Status</th><th>Time</th></tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted)">No transactions yet. Make a deposit or transfer first.</td></tr>') + '</tbody></table></div>';
+  card.scrollIntoView({behavior:'smooth'});
+  toast('Statement loaded — ' + txns.length + ' transactions');
+}
+
+async function getAccountSummary() {
+  var acc = document.getElementById('summ-acc').value.trim();
+  if (!acc) { toast('Enter account number', 'error'); return; }
+  var res = await api('GET', '/api/reports/summary/' + acc);
+  if (!res.success) { toast(res.message, 'error'); return; }
+  var d = res.data;
+  var card = document.getElementById('report-card');
+  card.style.display = 'block';
+  document.getElementById('report-title').textContent = 'Account Summary — ' + acc;
+  document.getElementById('report-meta').textContent = 'Generated: ' + fmtT(d.generatedAt);
+
+  var items = [
+    ['Account Number', '<code>' + d.accountNumber + '</code>'],
+    ['Account Holder', d.accountHolder],
+    ['Account Type', badge(d.accountType, d.accountType)],
+    ['Status', badge('active', d.status||'ACTIVE')],
+    ['Current Balance', '<strong class="amount-credit">' + fmt(d.currentBalance) + '</strong>'],
+    ['Total Transactions', d.totalTransactions],
+    ['Total Debits', '<span class="amount-debit">' + fmt(d.totalDebits||0) + '</span>'],
+    ['Total Credits', '<span class="amount-credit">' + fmt(d.totalCredits||0) + '</span>'],
+  ];
+
+  document.getElementById('report-body').innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px">' +
+    items.map(function(i){ return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px"><div style="font-size:10px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px">' + i[0] + '</div><div style="font-size:14px;font-weight:600">' + i[1] + '</div></div>'; }).join('') +
+    '</div>';
+  card.scrollIntoView({behavior:'smooth'});
+  toast('Summary loaded for ' + d.accountHolder);
+}
+
+async function loadAuditLogs() {
+  var res = await api('GET', '/api/audit/logs');
+  var tbody = document.getElementById('audit-table');
+  if (!res.success) { tbody.innerHTML = '<tr><td colspan="7" style="color:var(--red);padding:16px">' + res.message + '</td></tr>'; return; }
+  var logs = res.data || [];
+  if (!logs.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">No audit logs yet. Perform any operation to generate logs.</td></tr>'; return; }
+  tbody.innerHTML = logs.map(function(l){
+    return '<tr><td style="font-size:11px;color:var(--muted);white-space:nowrap">' + fmtT(l.timestamp) + '</td><td>' + badge(l.action, l.action||'') + '</td><td style="font-size:12px">' + (l.entityType||'-') + '</td><td><code style="font-size:11px;background:#F1EFE8;padding:1px 5px;border-radius:3px">' + (l.entityId||'-') + '</code></td><td style="font-size:12px;max-width:260px">' + (l.details||'-') + '</td><td>' + badge(l.status==='SUCCESS'?'success':'failed', l.status||'') + '</td><td style="font-size:12px;color:var(--muted)">' + (l.performedBy||'SYSTEM') + '</td></tr>';
+  }).join('');
+}
+
+// Init
+loadDashboard();
+</script>
+<!-- CENT Chatbot Widget -->
+<style>
+  #chat-fab {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #0A2342; color: #C8962E;
+    border: 2px solid #C8962E; cursor: pointer;
+    font-size: 26px; display: flex;
+    align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(10,35,66,0.4);
+    z-index: 1000; transition: all 0.2s;
+  }
+  #chat-fab:hover { transform: scale(1.1); }
+
+  #chat-window {
+    position: fixed; bottom: 95px; right: 24px;
+    width: 360px; height: 520px;
+    background: white; border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(10,35,66,0.25);
+    display: none; flex-direction: column;
+    z-index: 1000; overflow: hidden;
+    border: 1px solid #DDD8D0;
+  }
+  #chat-window.open { display: flex; }
+
+  #chat-header {
+    background: #0A2342; padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .chat-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #C8962E; display: flex;
+    align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #0A2342;
+  }
+  .chat-header-info .name {
+    color: white; font-weight: 600; font-size: 14px;
+  }
+  .chat-header-info .status {
+    color: #9DB0C8; font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .online-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #34D399; display: inline-block;
+  }
+  #chat-close {
+    margin-left: auto; color: #9DB0C8;
+    background: none; border: none;
+    font-size: 20px; cursor: pointer;
+  }
+
+  #chat-messages {
+    flex: 1; overflow-y: auto;
+    padding: 14px; display: flex;
+    flex-direction: column; gap: 10px;
+    background: #F7F4EF;
+  }
+
+  .msg-row { display: flex; gap: 8px; }
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .msg-bubble {
+    max-width: 75%; padding: 10px 14px;
+    border-radius: 16px; font-size: 13px;
+    line-height: 1.5; white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-row.bot .msg-bubble {
+    background: white; color: #1E293B;
+    border-radius: 4px 16px 16px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .msg-row.user .msg-bubble {
+    background: #0A2342; color: white;
+    border-radius: 16px 4px 16px 16px;
+  }
+  .msg-time {
+    font-size: 10px; color: #9CA3AF;
+    margin-top: 3px; padding: 0 4px;
+  }
+
+  .typing-indicator {
+    display: flex; gap: 4px;
+    padding: 10px 14px; align-items: center;
+  }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #9CA3AF; animation: typing 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  #chat-input-area {
+    padding: 12px; border-top: 1px solid #E5E7EB;
+    display: flex; gap: 8px; background: white;
+  }
+  #chat-input {
+    flex: 1; border: 1px solid #DDD8D0;
+    border-radius: 20px; padding: 9px 14px;
+    font-size: 13px; outline: none;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  #chat-input:focus { border-color: #0A2342; }
+  #chat-send {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #0A2342; color: #C8962E;
+    border: none; cursor: pointer;
+    font-size: 16px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  #chat-send:hover { background: #1A3A5C; }
+
+  .quick-replies {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 0 14px 10px;
+  }
+  .quick-reply-btn {
+    padding: 5px 12px; border-radius: 14px;
+    border: 1px solid #0A2342; color: #0A2342;
+    background: white; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+  }
+  .quick-reply-btn:hover {
+    background: #0A2342; color: white;
+  }
+</style>
+
+<!-- Chat FAB button -->
+<button id="chat-fab" onclick="toggleChat()" title="Chat with CENT">💬</button>
+
+<!-- Chat Window -->
+<div id="chat-window">
+  <div id="chat-header">
+    <div class="chat-avatar">C</div>
+    <div class="chat-header-info">
+      <div class="name">CENT — CBI Assistant</div>
+      <div class="status">
+        <span class="online-dot"></span> Online 24x7
+      </div>
+    </div>
+    <button id="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+
+  <div id="chat-messages"></div>
+
+  <div class="quick-replies" id="quick-replies">
+    <button class="quick-reply-btn" onclick="sendQuick('Check balance for CBI001001')">💰 Balance</button>
+    <button class="quick-reply-btn" onclick="sendQuick('Mini statement for CBI001001')">📋 Statement</button>
+    <button class="quick-reply-btn" onclick="sendQuick('Loan information')">🏠 Loans</button>
+    <button class="quick-reply-btn" onclick="sendQuick('Interest rates')">📊 Rates</button>
+    <button class="quick-reply-btn" onclick="sendQuick('How to transfer money')">💸 Transfer</button>
+    <button class="quick-reply-btn" onclick="sendQuick('Block my card')">🔴 Block Card</button>
+  </div>
+
+  <div id="chat-input-area">
+    <input id="chat-input" type="text"
+      placeholder="Type your message..."
+      onkeypress="if(event.key==='Enter') sendMessage()">
+    <button id="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+const RASA_URL = 'http://localhost:5005';
+let chatOpen = false;
+let chatStarted = false;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const win = document.getElementById('chat-window');
+  win.classList.toggle('open', chatOpen);
+  document.getElementById('chat-fab').textContent = chatOpen ? '✕' : '💬';
+  if (chatOpen && !chatStarted) {
+    chatStarted = true;
+    setTimeout(() => sendToRasa('/greet', true), 400);
+  }
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+}
+
+function addMessage(text, sender) {
+  const container = document.getElementById('chat-messages');
+  const row = document.createElement('div');
+  row.className = `msg-row ${sender}`;
+
+  const col = document.createElement('div');
+  col.style.display = 'flex';
+  col.style.flexDirection = 'column';
+  col.style.maxWidth = '80%';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  // Convert **text** to bold
+  bubble.innerHTML = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.style.textAlign = sender === 'user' ? 'right' : 'left';
+  time.textContent = getTime();
+
+  col.appendChild(bubble);
+  col.appendChild(time);
+  row.appendChild(col);
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.id = 'typing';
+  div.className = 'msg-row bot';
+  div.innerHTML = `<div class="msg-bubble" style="padding:10px 14px">
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+async function sendToRasa(message, isPayload = false) {
+  const body = isPayload
+    ? { sender: 'user1', message: message }
+    : { sender: 'user1', message: message };
+
+  showTyping();
+
+  try {
+    const response = await fetch(`${RASA_URL}/webhooks/rest/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    hideTyping();
+    const messages = await response.json();
+
+    if (messages && messages.length > 0) {
+      messages.forEach((msg, i) => {
+        setTimeout(() => {
+          if (msg.text) addMessage(msg.text, 'bot');
+        }, i * 300);
+      });
+    } else {
+      addMessage("I'm thinking... Please try again.", 'bot');
+    }
+  } catch (err) {
+    hideTyping();
+    addMessage(
+      "⚠️ I cannot connect to the chat server.\n\n" +
+      "Make sure Rasa is running:\n" +
+      "rasa run --enable-api --cors \"*\" --port 5005\n\n" +
+      "Call 1800-22-1911 for immediate help.", 'bot'
+    );
+  }
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage(text, 'user');
+  sendToRasa(text);
+}
+
+function sendQuick(text) {
+  addMessage(text, 'user');
+  sendToRasa(text);
+}
+</script>
+</body>
+</html>
